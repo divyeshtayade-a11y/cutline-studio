@@ -255,7 +255,7 @@
       const prevScene = index > 0 ? this.project.scenes[index - 1] : null;
       const prevMedia = prevScene ? this.mediaCache.get(`${prevScene.mediaType}:${prevScene.mediaUrl}`) : null;
 
-      if (transDur > 0 && local < transDur) {
+      if (transDur > 0 && local < transDur && (this.isPlaying || this.isExporting || index > 0)) {
         const tp = local / transDur;
         if (scene.transition === 'crossfade' && prevMedia) {
           this.drawMediaCover(prevMedia, 1, prevScene.motion, w, h, 1 - tp);

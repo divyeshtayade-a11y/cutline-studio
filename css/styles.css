@@ -933,6 +933,10 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .starter-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -1172,6 +1176,8 @@ input[type="range"]::-moz-range-thumb {
   background: var(--bg-card);
   border: 1px solid var(--border-strong);
   color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .model-card p { margin: 0 0 8px; font-size: 12px; color: var(--text-sec); }
 .model-card .best-for { font-size: 11px; color: var(--text-muted); }
@@ -1458,15 +1464,20 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .monitor-column {
-    padding: 18px 22px 20px;
+    padding: 14px 20px 18px;
+  }
+
+  .canvas-frame {
+    max-height: 46vh;
   }
 
   .inspector-column {
     border-top: none;
     border-left: 1px solid var(--border);
-    max-height: calc(100vh - var(--topbar-h));
+    height: calc(100vh - var(--topbar-h));
     position: sticky;
     top: var(--topbar-h);
+    overflow: hidden;
   }
 
   .inspector-body {

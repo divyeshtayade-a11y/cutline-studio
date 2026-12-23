@@ -793,7 +793,11 @@
     // Inspector tabs
     document.querySelectorAll('.itab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.itab').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.itab').forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
         document.querySelectorAll('.ipanel').forEach((p) => p.classList.toggle('active', p.id === `ipanel-${btn.dataset.itab}`));
         if (btn.dataset.itab === 'scene') renderClipInspector();
       });
