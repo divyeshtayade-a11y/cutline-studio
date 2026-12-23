@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cutline-studio-v1';
+const CACHE_NAME = 'cutline-studio-v2';
 const CORE_ASSETS = [
   './',
   './index.html',

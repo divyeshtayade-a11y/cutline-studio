@@ -1120,10 +1120,22 @@
       toast('Cleared saved API keys.');
     });
     $('btn-test-gemini').addEventListener('click', async () => {
+      const msgEl = $('gemini-test-msg');
+      msgEl.style.color = 'var(--text-sec)';
+      msgEl.textContent = 'Testing Gemini connection...';
       try {
-        await CutlineAPI.testGemini($('key-gemini').value.trim());
-        toast('Gemini key works!', 'ok');
-      } catch (e) { toast(`Gemini test failed (${e.message})`, 'err'); }
+        const model = await CutlineAPI.testGemini($('key-gemini').value.trim());
+        msgEl.style.color = 'var(--ok)';
+        msgEl.textContent = `Connected! Using ${model}. Don't forget to tap Save Keys below.`;
+        toast(`Gemini connected (${model})!`, 'ok');
+      } catch (e) {
+        msgEl.style.color = 'var(--danger)';
+        msgEl.textContent = `Failed: ${e.message}`;
+        if (/ACCESS_TOKEN_TYPE_UNSUPPORTED|401/.test(e.message)) {
+          msgEl.textContent += ' — Fix: In Google Cloud Console → Credentials → click your AQ. key → under API restrictions, switch "Gemini API" to "Generative Language API" (or create a fresh key in a new AI Studio project).';
+        }
+        toast('Gemini test failed — see message under the box.', 'err');
+      }
     });
     $('btn-test-pexels').addEventListener('click', async () => {
       try {

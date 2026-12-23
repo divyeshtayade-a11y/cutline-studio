@@ -1,6 +1,12 @@
 /* Cutline Studio — Free Client-Side API Integrations (Gemini, Pexels, Pixabay, Pollinations) */
 (function (global) {
   const KEYS_STORAGE = 'cutline_api_keys_v1';
+  const GEMINI_MODELS = [
+    'gemini-3.8-flash',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
+    'gemini-3.1-flash-lite'
+  ];
 
   function loadKeys() {
     try {
@@ -22,16 +28,74 @@
     localStorage.removeItem(KEYS_STORAGE);
   }
 
+  async function extractGoogleError(res) {
+    let detail = '';
+    try {
+      const data = await res.json();
+      detail = data?.error?.message || data?.error?.status || '';
+      const reason = data?.error?.details?.[0]?.reason;
+      if (reason && !detail.includes(reason)) {
+        detail = detail ? `${reason}: ${detail}` : reason;
+      }
+    } catch {
+      try {
+        detail = (await res.text()).slice(0, 140);
+      } catch {}
+    }
+    return detail ? `HTTP ${res.status} — ${detail}` : `HTTP ${res.status}`;
+  }
+
+  async function callGemini(body, apiKey, modelOverride) {
+    const cleanKey = (apiKey || '').trim();
+    if (!cleanKey) throw new Error('Paste your Gemini API key first.');
+
+    const models = modelOverride ? [modelOverride] : GEMINI_MODELS;
+    let lastErr = 'Request failed';
+
+    for (const model of models) {
+      const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+      // Try recommended x-goog-api-key header first (standard for new AQ. auth keys),
+      // then fall back to ?key= query param in case an edge/proxy prefers it.
+      for (const useHeader of [true, false]) {
+        const url = useHeader ? baseUrl : `${baseUrl}?key=${encodeURIComponent(cleanKey)}`;
+        const headers = { 'Content-Type': 'application/json' };
+        if (useHeader) headers['x-goog-api-key'] = cleanKey;
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(body)
+        });
+
+        if (res.ok) {
+          return { data: await res.json(), model };
+        }
+
+        const errText = await extractGoogleError(res);
+        lastErr = `${model}: ${errText}`;
+
+        // Only retry with query param on 401/404; otherwise move on or abort
+        if (res.status !== 401 && res.status !== 404) {
+          break;
+        }
+      }
+
+      // If key itself is rejected as invalid/unauthenticated, stop trying other models
+      if (/API_KEY_INVALID|ACCESS_TOKEN_TYPE_UNSUPPORTED|HTTP 401/.test(lastErr)) {
+        break;
+      }
+    }
+
+    throw new Error(lastErr);
+  }
+
   async function testGemini(apiKey) {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: 'Reply with the single word: OK' }] }]
-      })
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return true;
+    const { model } = await callGemini(
+      { contents: [{ parts: [{ text: 'Reply with the single word: OK' }] }] },
+      apiKey
+    );
+    return model;
   }
 
   async function generateScriptWithGemini(opts, apiKey) {
@@ -57,22 +121,16 @@ Return ONLY valid JSON with this exact shape (no markdown fences, no extra comme
   ]
 }`;
 
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    const { data } = await callGemini(
+      {
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
-          temperature: 0.75,
           responseMimeType: 'application/json'
         }
-      })
-    });
+      },
+      apiKey
+    );
 
-    if (!res.ok) {
-      throw new Error(`Gemini error (HTTP ${res.status})`);
-    }
-    const data = await res.json();
     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     const jsonText = raw.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
     const parsed = JSON.parse(jsonText);
@@ -199,6 +257,7 @@ Return ONLY valid JSON with this exact shape (no markdown fences, no extra comme
   }
 
   global.CutlineAPI = {
+    GEMINI_MODELS,
     loadKeys,
     saveKeys,
     clearKeys,
