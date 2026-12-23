@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0d0f" />
+  <meta name="description" content="Cutline Studio — Free mobile-first video studio for faceless storytelling, documentary scripts, stock B-roll, AI video prompts, voiceover, color grading, and editing." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Cutline Studio — Faceless Documentary &amp; Storytelling Editor</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="Cutline Studio" class="brand-icon" />
+        <div class="brand-text">
+          <span class="brand-name">Cutline</span>
+          <span class="brand-sub" id="project-badge">Documentary Studio</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="aspect-toggle" id="btn-aspect-toggle" type="button" title="Switch video aspect ratio">
+          <span class="aspect-icon" id="aspect-icon"></span>
+          <span id="aspect-label">16:9</span>
+        </button>
+        <button class="btn-install-chip hidden" id="btn-install-top" type="button">Install</button>
+      </div>
+    </header>
+
+    <!-- Primary Navigation (Bottom bar on mobile, Left rail on desktop) -->
+    <nav class="main-nav" id="main-nav" aria-label="Primary studio sections">
+      <button class="nav-item active" data-tab="studio" id="nav-studio" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3V9z"/><path d="M2 20h20"/></svg>
+        <span>Studio</span>
+      </button>
+      <button class="nav-item" data-tab="script" id="nav-script" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        <span>Script</span>
+      </button>
+      <button class="nav-item" data-tab="scenes" id="nav-scenes" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="7" rx="1.5"/><rect x="13" y="3" width="8" height="7" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/><rect x="13" y="14" width="8" height="7" rx="1.5"/></svg>
+        <span>Scenes</span>
+      </button>
+      <button class="nav-item" data-tab="prompts" id="nav-prompts" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="M19 3v4M21 5h-4"/></svg>
+        <span>AI Video</span>
+      </button>
+      <button class="nav-item" data-tab="setup" id="nav-setup" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09c-.74-.02-1.25.4-1.51 1z"/></svg>
+        <span>Setup</span>
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- ==================== VIEW: STUDIO (EDITOR) ==================== -->
+      <section class="view active" id="view-studio" aria-label="Video Editor Studio">
+        <div class="studio-layout">
+          <div class="monitor-column">
+            <div class="monitor-header">
+              <h1 class="sr-only">Cutline Studio Video Editor</h1>
+              <div class="project-title-row">
+                <input type="text" class="project-title-input" id="input-project-title" value="The Lighthouse That Answered Back" aria-label="Project title" />
+                <span class="saved-indicator" id="saved-indicator">Saved</span>
+              </div>
+              <div class="monitor-meta">
+                <span class="mono" id="timecode-display">00:00.0 / 00:26.0</span>
+                <span class="meta-dot">•</span>
+                <span id="scene-count-label">4 scenes</span>
+              </div>
+            </div>
+
+            <div class="monitor-stage" id="monitor-stage">
+              <div class="canvas-frame aspect-16-9" id="canvas-frame">
+                <canvas id="preview-canvas" width="1280" height="720"></canvas>
+                <div class="monitor-overlay-status hidden" id="monitor-status"></div>
+              </div>
+            </div>
+
+            <!-- Transport Controls -->
+            <div class="transport-bar">
+              <button class="icon-btn" id="btn-prev-scene" type="button" title="Previous scene" aria-label="Previous scene">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button class="play-btn" id="btn-play-pause" type="button" title="Play or pause preview" aria-label="Play or pause preview">
+                <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="pause-icon" class="hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              </button>
+              <button class="icon-btn" id="btn-next-scene" type="button" title="Next scene" aria-label="Next scene">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 18h2V6h-2zM6 18l8.5-6L6 6z"/></svg>
+              </button>
+
+              <div class="scrub-wrap">
+                <input type="range" class="scrubber" id="timeline-scrubber" min="0" max="1000" value="0" aria-label="Timeline scrubber" />
+              </div>
+
+              <button class="icon-btn" id="btn-mute-audio" type="button" title="Toggle music &amp; SFX" aria-label="Toggle music and SFX">
+                <svg id="audio-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <svg id="audio-off-icon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+              </button>
+
+              <button class="btn-primary btn-sm" id="btn-open-export" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Export</span>
+              </button>
+            </div>
+
+            <!-- Timeline Strip -->
+            <div class="timeline-shell">
+              <div class="timeline-head">
+                <span class="label-eyebrow">Sequence Timeline</span>
+                <div class="timeline-quick-btns">
+                  <button class="chip-btn" id="btn-tl-add-scene" type="button">+ Scene</button>
+                  <button class="chip-btn" id="btn-tl-auto-pace" type="button" title="Sync durations to narration word count">Auto-pace</button>
+                </div>
+              </div>
+              <div class="timeline-track" id="timeline-track" role="list"></div>
+              <div class="active-clip-bar" id="active-clip-bar"></div>
+            </div>
+          </div>
+
+          <!-- Studio Inspector Panel -->
+          <div class="inspector-column">
+            <div class="inspector-tabs" role="tablist">
+              <button class="itab active" data-itab="grade" role="tab" type="button">Grade</button>
+              <button class="itab" data-itab="motion" role="tab" type="button">Captions</button>
+              <button class="itab" data-itab="audio" role="tab" type="button">Audio</button>
+              <button class="itab" data-itab="scene" role="tab" type="button">Clip</button>
+            </div>
+
+            <div class="inspector-body">
+              <!-- Grade Tab -->
+              <div class="ipanel active" id="ipanel-grade">
+                <p class="panel-hint">Tap a cinema look, then fine-tune grain and vignette.</p>
+                <div class="lut-grid" id="lut-grid"></div>
+                <div class="slider-group">
+                  <div class="slider-row">
+                    <label for="slider-contrast">Contrast</label>
+                    <span class="mono" id="val-contrast">106%</span>
+                  </div>
+                  <input type="range" id="slider-contrast" min="75" max="145" value="106" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-row">
+                    <label for="slider-saturation">Saturation</label>
+                    <span class="mono" id="val-saturation">88%</span>
+                  </div>
+                  <input type="range" id="slider-saturation" min="0" max="160" value="88" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-row">
+                    <label for="slider-brightness">Exposure</label>
+                    <span class="mono" id="val-brightness">96%</span>
+                  </div>
+                  <input type="range" id="slider-brightness" min="70" max="130" value="96" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-row">
+                    <label for="slider-grain">35mm Film Grain</label>
+                    <span class="mono" id="val-grain">22%</span>
+                  </div>
+                  <input type="range" id="slider-grain" min="0" max="70" value="22" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-row">
+                    <label for="slider-vignette">Vignette</label>
+                    <span class="mono" id="val-vignette">42%</span>
+                  </div>
+                  <input type="range" id="slider-vignette" min="0" max="85" value="42" />
+                </div>
+                <label class="toggle-row">
+                  <span>2.39:1 Cinemascope Bars (16:9)</span>
+                  <input type="checkbox" id="toggle-letterbox" />
+                </label>
+              </div>
+
+              <!-- Captions & Motion Tab -->
+              <div class="ipanel" id="ipanel-motion">
+                <p class="panel-hint">Kinetic captions &amp; documentary chapter graphics.</p>
+                <div class="field">
+                  <label>Caption Style</label>
+                  <div class="option-grid" id="caption-style-grid"></div>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-row">
+                    <label for="slider-caption-size">Caption Size</label>
+                    <span class="mono" id="val-caption-size">100%</span>
+                  </div>
+                  <input type="range" id="slider-caption-size" min="70" max="140" value="100" />
+                </div>
+                <div class="field">
+                  <label for="select-caption-pos">Vertical Position</label>
+                  <select id="select-caption-pos">
+                    <option value="bottom">Lower Frame (Classic)</option>
+                    <option value="lower-mid">Lower Third (Reels Safe)</option>
+                    <option value="center">Center Dramatic</option>
+                  </select>
+                </div>
+                <label class="toggle-row">
+                  <span>Show Chapter Lower-Thirds</span>
+                  <input type="checkbox" id="toggle-chapters" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>Highlight Active Word</span>
+                  <input type="checkbox" id="toggle-word-highlight" checked />
+                </label>
+                <label class="toggle-row">
+                  <span>Subtle Film Frame Border</span>
+                  <input type="checkbox" id="toggle-frame-border" />
+                </label>
+              </div>
+
+              <!-- Audio & Voiceover Tab -->
+              <div class="ipanel" id="ipanel-audio">
+                <div class="audio-section">
+                  <div class="section-label-row">
+                    <span class="label-eyebrow">Documentary Score (Free &amp; Built-In)</span>
+                  </div>
+                  <div class="option-grid" id="music-mood-grid"></div>
+                  <div class="slider-group">
+                    <div class="slider-row">
+                      <label for="slider-music-vol">Music Volume</label>
+                      <span class="mono" id="val-music-vol">42%</span>
+                    </div>
+                    <input type="range" id="slider-music-vol" min="0" max="100" value="42" />
+                  </div>
+                  <label class="toggle-row">
+                    <span>Auto-Duck Music Under Voice</span>
+                    <input type="checkbox" id="toggle-ducking" checked />
+                  </label>
+                  <label class="toggle-row">
+                    <span>Transition Whoosh &amp; Sub-Hits</span>
+                    <input type="checkbox" id="toggle-sfx" checked />
+                  </label>
+                  <div class="upload-row">
+                    <label class="btn-secondary btn-sm file-btn">
+                      <span>Upload Custom Music</span>
+                      <input type="file" id="input-music-file" accept="audio/*" hidden />
+                    </label>
+                    <button class="chip-btn hidden" id="btn-clear-music" type="button">Remove</button>
+                  </div>
+                  <p class="tiny-note" id="music-file-label">Using built-in royalty-free atmospheric score.</p>
+                </div>
+
+                <hr class="hairline" />
+
+                <div class="audio-section">
+                  <span class="label-eyebrow">Voiceover Narration</span>
+                  <div class="field">
+                    <label for="select-vo-mode">Voiceover Source</label>
+                    <select id="select-vo-mode">
+                      <option value="tts">Built-in AI Voiceover (Free Instant)</option>
+                      <option value="upload">Uploaded / Recorded Audio File</option>
+                      <option value="none">No Voiceover (Music Only)</option>
+                    </select>
+                  </div>
+                  <div id="vo-tts-controls">
+                    <div class="field">
+                      <label for="select-tts-voice">Voice</label>
+                      <select id="select-tts-voice"></select>
+                    </div>
+                    <div class="slider-group">
+                      <div class="slider-row">
+                        <label for="slider-tts-rate">Speaking Pace</label>
+                        <span class="mono" id="val-tts-rate">0.94×</span>
+                      </div>
+                      <input type="range" id="slider-tts-rate" min="70" max="125" value="94" />
+                    </div>
+                    <button class="btn-secondary btn-sm" id="btn-test-voice" type="button">Test Voice</button>
+                    <p class="tiny-note">Tip: Built-in voices work live in preview. To bake voiceover directly into the exported video file, upload an MP3/WAV or record below.</p>
+                  </div>
+
+                  <div class="upload-row">
+                    <label class="btn-secondary btn-sm file-btn">
+                      <span>Upload VO Audio</span>
+                      <input type="file" id="input-vo-file" accept="audio/*" hidden />
+                    </label>
+                    <button class="btn-secondary btn-sm" id="btn-record-vo" type="button">Record Mic</button>
+                    <button class="chip-btn hidden" id="btn-clear-vo" type="button">Remove</button>
+                  </div>
+                  <p class="tiny-note" id="vo-file-label">No custom voiceover file loaded.</p>
+                </div>
+              </div>
+
+              <!-- Active Clip Tab -->
+              <div class="ipanel" id="ipanel-scene">
+                <div id="clip-inspector-content"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: SCRIPT WIZARD ==================== -->
+      <section class="view" id="view-script" aria-label="Script Writer">
+        <div class="page-wrap">
+          <div class="page-head">
+            <div>
+              <span class="label-eyebrow">Step 1 · Narrative Engine</span>
+              <h2 class="page-title">Script Studio</h2>
+              <p class="page-desc">Start from an idea — or paste your own script — and Cutline breaks it into documentary scenes with B-roll queries and AI video prompts.</p>
+            </div>
+            <div class="mode-switch" role="tablist">
+              <button class="mode-btn active" id="btn-script-mode-wizard" type="button">Write for me</button>
+              <button class="mode-btn" id="btn-script-mode-paste" type="button">I have a script</button>
+            </div>
+          </div>
+
+          <!-- Wizard Panel -->
+          <div class="panel-card" id="script-wizard-panel">
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="wiz-topic">What is your video about?</label>
+                <input type="text" id="wiz-topic" placeholder="e.g., The lost Indian stepwell that cools itself, or Why ships vanished in the North Sea" />
+              </div>
+              <div class="field">
+                <label for="wiz-style">Storytelling Style</label>
+                <select id="wiz-style">
+                  <option value="documentary">Investigative Documentary</option>
+                  <option value="mystery">Unsolved Mystery</option>
+                  <option value="history">Hidden History</option>
+                  <option value="storytelling">Emotional Faceless Story</option>
+                  <option value="science">Mind-Blowing Science / Explainer</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wiz-format">Video Format</label>
+                <select id="wiz-format">
+                  <option value="16:9">16:9 YouTube Documentary</option>
+                  <option value="9:16">9:16 Reel / YouTube Short</option>
+                  <option value="both">Both (design for 16:9 + 9:16 crop)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wiz-duration">Target Length</label>
+                <select id="wiz-duration">
+                  <option value="30">~30 seconds (4 scenes)</option>
+                  <option value="60" selected>~60 seconds (6 scenes)</option>
+                  <option value="120">~2 minutes (8 scenes)</option>
+                  <option value="240">~4 minutes (12 scenes)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wiz-tone">Voice &amp; Pacing Tone</label>
+                <select id="wiz-tone">
+                  <option value="calm-cinematic">Calm, Slow-Burn &amp; Atmospheric</option>
+                  <option value="tense-hook">Fast Hook, Suspenseful Builds</option>
+                  <option value="poetic-warm">Warm, Poetic &amp; Reflective</option>
+                  <option value="sharp-editorial">Sharp Editorial (Vox/Lemmino)</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <label for="wiz-audience">Audience or extra instructions (optional)</label>
+                <input type="text" id="wiz-audience" placeholder="e.g., Simple English, global audience, end with a haunting question" />
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <button class="btn-primary" id="btn-generate-script" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+                <span>Generate Script &amp; Storyboard</span>
+              </button>
+              <span class="engine-pill" id="script-engine-pill">Built-in Engine (Add free Gemini key in Setup for custom AI writing)</span>
+            </div>
+          </div>
+
+          <!-- Paste Script Panel -->
+          <div class="panel-card hidden" id="script-paste-panel">
+            <div class="field">
+              <label for="paste-title">Project Title</label>
+              <input type="text" id="paste-title" placeholder="e.g., The Night the Radio Went Silent" />
+            </div>
+            <div class="field">
+              <label for="paste-script-text">Paste your script or narration</label>
+              <textarea id="paste-script-text" rows="8" placeholder="Paste your narration paragraphs here. Blank lines or sentences will automatically split into timed documentary scenes with matching B-roll keywords and AI video prompts."></textarea>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="paste-format">Target Format</label>
+                <select id="paste-format">
+                  <option value="16:9">16:9 YouTube</option>
+                  <option value="9:16">9:16 Reel / Short</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="paste-style">Visual Mood</label>
+                <select id="paste-style">
+                  <option value="documentary">Investigative Documentary</option>
+                  <option value="mystery">Unsolved Mystery</option>
+                  <option value="history">Hidden History</option>
+                  <option value="storytelling">Emotional Faceless Story</option>
+                </select>
+              </div>
+            </div>
+            <div class="action-bar">
+              <button class="btn-primary" id="btn-split-script" type="button">Turn Script into Scenes</button>
+            </div>
+          </div>
+
+          <!-- Starter Projects -->
+          <div class="starter-section">
+            <span class="label-eyebrow">Or load a sample documentary</span>
+            <div class="starter-grid" id="starter-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: SCENES STORYBOARD ==================== -->
+      <section class="view" id="view-scenes" aria-label="Scene Storyboard">
+        <div class="page-wrap">
+          <div class="page-head">
+            <div>
+              <span class="label-eyebrow">Step 2 · Visuals &amp; Pacing</span>
+              <h2 class="page-title">Storyboard</h2>
+              <p class="page-desc">Swap in free stock footage (Pexels/Pixabay), generate free AI stills, upload clips from your phone, or edit each scene's camera move and narration.</p>
+            </div>
+            <button class="btn-primary btn-sm" id="btn-add-scene" type="button">+ Add Scene</button>
+          </div>
+
+          <div class="scenes-list" id="scenes-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: AI VIDEO PROMPTS ==================== -->
+      <section class="view" id="view-prompts" aria-label="AI Video Prompt Director">
+        <div class="page-wrap">
+          <div class="page-head">
+            <div>
+              <span class="label-eyebrow">Step 3 · Shot-by-Shot AI Video Director</span>
+              <h2 class="page-title">AI Video Prompts</h2>
+              <p class="page-desc">Since free APIs don't give unlimited Veo/Google Flow generation inside apps, Cutline crafts pro-grade prompts for every scene, picks the best model workflow, and lets you import the finished clip straight into your timeline.</p>
+            </div>
+          </div>
+
+          <!-- Style Lock Bar -->
+          <div class="panel-card compact-card">
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="input-style-lock">Visual Style Lock (keeps every AI clip looking like one film)</label>
+                <input type="text" id="input-style-lock" placeholder="35mm Kodak Vision3 film, moody overcast atmosphere, natural shadows, documentary realism, no text" />
+              </div>
+              <div class="field">
+                <label for="select-prompt-model">Optimize Prompt For</label>
+                <select id="select-prompt-model"></select>
+              </div>
+              <div class="field">
+                <label for="select-model-budget">Budget Filter</label>
+                <select id="select-model-budget">
+                  <option value="all">Best Overall (Free + Low-Cost)</option>
+                  <option value="free">Free-Tier / Open-Weight First</option>
+                </select>
+              </div>
+            </div>
+            <p class="tiny-note">Note: Free tiers, daily credits, and pricing change frequently across AI video platforms. Always double-check current free credits before rendering.</p>
+          </div>
+
+          <!-- Prompt Cards -->
+          <div class="prompts-list" id="prompts-list"></div>
+
+          <!-- Model Comparison Guide -->
+          <div class="model-guide-section">
+            <span class="label-eyebrow">Current AI Video Model Guide (Documentary Shots)</span>
+            <div class="model-guide-grid" id="model-guide-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: SETUP & ANDROID INSTALL ==================== -->
+      <section class="view" id="view-setup" aria-label="Setup and Android Install">
+        <div class="page-wrap">
+          <div class="page-head">
+            <div>
+              <span class="label-eyebrow">Free Setup · No Coding Needed</span>
+              <h2 class="page-title">Setup &amp; Install</h2>
+              <p class="page-desc">Your API keys stay saved privately inside this phone's browser — never sent anywhere except directly to Gemini, Pexels, or Pixabay.</p>
+            </div>
+          </div>
+
+          <!-- Android Install Card -->
+          <div class="panel-card install-card">
+            <div>
+              <h3>Install on your Android Phone</h3>
+              <p class="page-desc">Run Cutline full-screen right from your home screen like a real app — free, no Play Store needed.</p>
+              <ol class="simple-steps">
+                <li>Open this app's link in <strong>Google Chrome</strong> on Android.</li>
+                <li>Tap the <strong>Install Cutline</strong> button below (or Chrome's <strong>⋮ menu → Add to Home screen / Install app</strong>).</li>
+                <li>Launch Cutline from your home screen — demo project &amp; editor even work offline.</li>
+              </ol>
+            </div>
+            <button class="btn-primary hidden" id="btn-install-pwa" type="button">Install Cutline App</button>
+          </div>
+
+          <!-- API Keys -->
+          <div class="panel-card">
+            <h3>Optional Free API Keys</h3>
+            <p class="tiny-note" style="margin-bottom:14px;">Everything in Cutline already works with the built-in script engine, demo scenes, audio score, and phone uploads. Add these free keys to unlock unlimited AI scripts and live stock footage search:</p>
+
+            <div class="key-block">
+              <div class="key-head">
+                <div>
+                  <strong>Google Gemini API Key</strong>
+                  <span class="badge-free">Free tier</span>
+                </div>
+                <span class="key-status" id="status-gemini">Not added</span>
+              </div>
+              <p class="tiny-note">Unlocks smart custom documentary scriptwriting, scene splitting, and cinematic AI video prompt rewriting. Get a free key at <em>aistudio.google.com → Get API key</em> (no card needed for free tier).</p>
+              <div class="key-input-row">
+                <input type="password" id="key-gemini" placeholder="Paste Gemini API key (AIza...)" autocomplete="off" />
+                <button class="btn-secondary btn-sm" id="btn-test-gemini" type="button">Test</button>
+              </div>
+            </div>
+
+            <div class="key-block">
+              <div class="key-head">
+                <div>
+                  <strong>Pexels API Key</strong>
+                  <span class="badge-free">Free</span>
+                </div>
+                <span class="key-status" id="status-pexels">Not added</span>
+              </div>
+              <p class="tiny-note">Searches thousands of free HD stock videos &amp; photos (both vertical 9:16 and horizontal 16:9). Get it at <em>pexels.com/api → Your API Key</em>.</p>
+              <div class="key-input-row">
+                <input type="password" id="key-pexels" placeholder="Paste Pexels API key" autocomplete="off" />
+                <button class="btn-secondary btn-sm" id="btn-test-pexels" type="button">Test</button>
+              </div>
+            </div>
+
+            <div class="key-block">
+              <div class="key-head">
+                <div>
+                  <strong>Pixabay API Key</strong>
+                  <span class="badge-free">Free backup</span>
+                </div>
+                <span class="key-status" id="status-pixabay">Not added</span>
+              </div>
+              <p class="tiny-note">Extra free stock video &amp; image library when Pexels doesn't have the exact B-roll shot. Sign up free at <em>pixabay.com/api/docs</em>.</p>
+              <div class="key-input-row">
+                <input type="password" id="key-pixabay" placeholder="Paste Pixabay API key" autocomplete="off" />
+                <button class="btn-secondary btn-sm" id="btn-test-pixabay" type="button">Test</button>
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <button class="btn-primary" id="btn-save-keys" type="button">Save Keys on This Device</button>
+              <button class="btn-secondary btn-sm" id="btn-clear-keys" type="button">Clear Keys</button>
+            </div>
+          </div>
+
+          <!-- Project Backup -->
+          <div class="panel-card">
+            <h3>Project Backup &amp; Reset</h3>
+            <p class="tiny-note" style="margin-bottom:12px;">Projects auto-save inside your phone browser. Download a backup file anytime so you never lose a documentary.</p>
+            <div class="action-bar">
+              <button class="btn-secondary btn-sm" id="btn-export-json" type="button">Download Project JSON</button>
+              <label class="btn-secondary btn-sm file-btn">
+                <span>Import Project JSON</span>
+                <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+              </label>
+              <button class="btn-danger-ghost btn-sm" id="btn-reset-demo" type="button">Load Demo Again</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: STOCK & MEDIA PICKER ==================== -->
+  <div class="modal-backdrop hidden" id="media-modal" role="dialog" aria-modal="true" aria-labelledby="media-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="media-modal-title">Choose Visual</h3>
+        <button class="icon-btn" id="btn-close-media-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-tabs">
+        <button class="mtab active" data-mtab="stock" type="button">Free Stock</button>
+        <button class="mtab" data-mtab="ai" type="button">AI Image</button>
+        <button class="mtab" data-mtab="upload" type="button">Upload Clip</button>
+      </div>
+      <div class="modal-body">
+        <!-- Stock tab -->
+        <div class="mpanel active" id="mpanel-stock">
+          <div class="search-row">
+            <input type="text" id="stock-query" placeholder="e.g., stormy lighthouse ocean fog" />
+            <select id="stock-type">
+              <option value="videos">Videos</option>
+              <option value="photos">Photos</option>
+            </select>
+            <button class="btn-primary btn-sm" id="btn-stock-search" type="button">Search</button>
+          </div>
+          <p class="tiny-note" id="stock-status-note">Add a free Pexels or Pixabay key in Setup to search live stock footage.</p>
+          <div class="stock-results" id="stock-results"></div>
+        </div>
+        <!-- AI Image tab -->
+        <div class="mpanel" id="mpanel-ai">
+          <div class="field">
+            <label for="ai-img-prompt">Image Prompt</label>
+            <textarea id="ai-img-prompt" rows="3" placeholder="Cinematic 35mm documentary still..."></textarea>
+          </div>
+          <div class="action-bar">
+            <button class="btn-primary btn-sm" id="btn-gen-ai-img" type="button">Generate Free AI Still</button>
+          </div>
+          <p class="tiny-note" id="ai-img-note">Uses Pollinations.ai free image endpoint (speed &amp; availability vary). If busy, download from any free generator and use Upload Clip.</p>
+          <div class="ai-img-preview hidden" id="ai-img-preview">
+            <img id="ai-img-el" alt="Generated AI preview" />
+            <button class="btn-primary btn-sm" id="btn-use-ai-img" type="button">Use in Scene</button>
+          </div>
+        </div>
+        <!-- Upload tab -->
+        <div class="mpanel" id="mpanel-upload">
+          <p class="page-desc" style="margin-bottom:14px;">Drop in any video clip (e.g. from Google Flow, Kling, Hailuo, or your phone gallery) or image directly into this scene.</p>
+          <label class="dropzone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <strong>Choose Video or Photo from Phone</strong>
+            <span>MP4, WebM, MOV, JPG, PNG</span>
+            <input type="file" id="input-scene-media-file" accept="image/*,video/*" hidden />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXPORT ==================== -->
+  <div class="modal-backdrop hidden" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-sheet modal-compact">
+      <div class="modal-head">
+        <h3 id="export-modal-title">Export Video</h3>
+        <button class="icon-btn" id="btn-close-export-modal" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field">
+            <label for="export-quality">Resolution</label>
+            <select id="export-quality">
+              <option value="720">720p HD (Fast on Phone)</option>
+              <option value="1080">1080p Full HD (Best Quality)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="export-fps">Frame Rate</label>
+            <select id="export-fps">
+              <option value="24">24 fps (Cinema)</option>
+              <option value="30" selected>30 fps (Smooth)</option>
+            </select>
+          </div>
+        </div>
+        <div class="callout-note" id="export-audio-note"></div>
+        <div class="export-progress hidden" id="export-progress">
+          <div class="progress-bar"><div class="progress-fill" id="export-progress-fill"></div></div>
+          <div class="slider-row">
+            <span id="export-status-text">Rendering frames...</span>
+            <span class="mono" id="export-pct">0%</span>
+          </div>
+        </div>
+        <div class="action-bar" style="margin-top:16px;">
+          <button class="btn-primary" id="btn-start-export" type="button">Render &amp; Download Video</button>
+          <button class="btn-secondary hidden" id="btn-cancel-export" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="./js/models.js"></script>
+  <script src="./js/templates.js"></script>
+  <script src="./js/api.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/editor.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
